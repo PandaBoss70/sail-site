@@ -63,6 +63,21 @@ a:hover{color:var(--tx)}
 .btn-soon{border-style:dashed;color:var(--mut);cursor:default}
 .btn-soon:hover{border-color:var(--line);color:var(--mut);transform:none;box-shadow:none}
 .btn-soon .soon{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--mut)}
+/* footer credit links */
+.ft p a.ft-name{color:var(--a-tx);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
+.ft p a.ft-name:hover{color:var(--tx)}
+/* download chooser */
+.pick{position:relative;display:inline-block}
+.pick-menu{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);z-index:30;min-width:250px;padding:8px;border-radius:18px;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);text-align:left}
+.pick-menu[hidden]{display:none}
+.pick-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700;color:var(--tx)}
+a.pick-item:hover,a.pick-item:focus-visible{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--tx)}
+.pick-soon{color:var(--mut);cursor:default}
+.pick-soon .soon{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--mut)}
+#pick-btn .ic:last-child{transition:transform .2s}
+#pick-btn[aria-expanded="true"] .ic:last-child{transform:rotate(180deg)}
+@media (max-width:640px){.pick{display:block;width:100%}.pick-menu{left:0;right:0;transform:none;min-width:0}}
 .btn-sm{padding:10px 18px;font-size:14px}
 /* ---------- header ---------- */
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;height:68px;background:color-mix(in srgb,var(--bg) 82%,transparent);
@@ -548,7 +563,14 @@ a:hover{color:var(--tx)}
       <h2>Take it for a sail.</h2>
       <p>Free, open source, and yours to keep.</p>
       <div class="hero-btns">
-        <a class="btn btn-primary" data-dl="windows" href="https://github.com/PandaBoss70/Sail/releases/latest"><svg class="ic ic-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> Download for Windows</a>
+        <div class="pick" id="pick">
+          <button type="button" class="btn btn-primary" id="pick-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pick-menu"><svg class="ic ic-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> Download <svg class="ic ic-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div class="pick-menu" id="pick-menu" role="menu" hidden>
+            <a class="pick-item" role="menuitem" data-dl="windows" href="https://github.com/PandaBoss70/Sail/releases/latest">Download for Windows</a>
+            <a class="pick-item" role="menuitem" data-dl="mac" href="https://github.com/PandaBoss70/Sail/releases/latest">Download for Mac</a>
+            <span class="pick-item pick-soon" role="menuitem" aria-disabled="true" data-dl="linux">Download for Linux <span class="soon">soon</span></span>
+          </div>
+        </div>
         <a class="btn btn-ghost" href="https://github.com/PandaBoss70/Sail">View on GitHub</a>
       </div>
     </div>
@@ -561,7 +583,7 @@ a:hover{color:var(--tx)}
   <div class="wrap ft-in">
     <div>
       <p>Sail · a free download manager for Windows.</p>
-      <p>Made by PandaBoss70 and contributors. GPL-3.0. The macOS build is made by Mohamed Elmorsy.</p>
+      <p>Made by <a class="ft-name" href="https://github.com/PandaBoss70" target="_blank" rel="noopener noreferrer">PandaBoss70</a> and contributors. GPL-3.0. The macOS build is made by <a class="ft-name" href="https://github.com/morsyv" target="_blank" rel="noopener noreferrer">Mohamed Elmorsy</a>.</p>
     </div>
     <div class="ft-links">
       <a href="https://github.com/PandaBoss70/Sail">GitHub</a>
@@ -672,7 +694,7 @@ a:hover{color:var(--tx)}
   function soon(el, note) {
     if (!el || el.tagName !== 'A') return;
     var s = document.createElement('span');
-    s.className = 'btn btn-ghost btn-soon';
+    s.className = el.classList.contains('pick-item') ? 'pick-item pick-soon' : 'btn btn-ghost btn-soon';
     s.setAttribute('aria-disabled', 'true');
     s.setAttribute('data-dl', el.getAttribute('data-dl') || '');
     s.title = note;
@@ -682,7 +704,8 @@ a:hover{color:var(--tx)}
   function live(el, href) {
     if (!el || el.tagName !== 'SPAN') return;
     var a = document.createElement('a');
-    a.className = 'btn btn-ghost';
+    a.className = el.classList.contains('pick-item') ? 'pick-item' : 'btn btn-ghost';
+    a.setAttribute('role', el.getAttribute('role') || '');
     a.setAttribute('data-dl', el.getAttribute('data-dl') || '');
     a.href = href;
     a.innerHTML = el.innerHTML.replace(/\s*<span class="soon">soon<\/span>/, '');
@@ -691,6 +714,11 @@ a:hover{color:var(--tx)}
   function setHrefs(sel, href) {
     var els = document.querySelectorAll(sel);
     for (var i = 0; i < els.length; i++) { if (els[i].tagName === 'A') els[i].href = href; }
+  }
+
+  function eachDl(name, fn) {
+    var els = document.querySelectorAll('[data-dl="' + name + '"]');
+    for (var i = 0; i < els.length; i++) fn(els[i]);
   }
 
   function apply(rel) {
@@ -703,9 +731,9 @@ a:hover{color:var(--tx)}
 
     if (win) setHrefs('[data-dl="windows"]', win.browser_download_url);
     if (dmg) setHrefs('[data-dl="mac"]', dmg.browser_download_url);
-    else soon(document.querySelector('[data-dl="mac"]'), 'No macOS build in the latest release yet');
-    if (linux) live(document.querySelector('[data-dl="linux"]'), linux.browser_download_url);
-    else soon(document.querySelector('[data-dl="linux"]'), 'No Linux build has been published yet');
+    else eachDl('mac', function (e) { soon(e, 'No macOS build in the latest release yet'); });
+    if (linux) eachDl('linux', function (e) { live(e, linux.browser_download_url); });
+    else eachDl('linux', function (e) { soon(e, 'No Linux build has been published yet'); });
 
     if (line) {
       var name = rel.name || rel.tag_name;
@@ -734,6 +762,17 @@ a:hover{color:var(--tx)}
     .then(apply)
     .catch(function () { /* offline, blocked or rate limited: the static values stay exactly as written */ })
     .then(function () { if (timer) clearTimeout(timer); });
+})();
+
+/* ---------- download chooser ---------- */
+(function () {
+  var btn = document.getElementById('pick-btn'), menu = document.getElementById('pick-menu'), box = document.getElementById('pick');
+  if (!btn || !menu) return;
+  function set(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); });
+  document.addEventListener('click', function (e) { if (!box.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) set(false); });
 })();
 </script>
 </body>
