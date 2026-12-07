@@ -740,10 +740,6 @@ a.pick-item:hover,a.pick-item:focus-visible{background:color-mix(in srgb,var(--a
                headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (list) {
-      for (var i = 0; i < list.length; i++) { if (list[i] && !list[i].draft) return list[i]; }
-      return null;
-    })
-    .then(function (list) {
       var rels = list.filter(function (r) { return r && !r.draft; })
                      .sort(function (x, y) {
                        return Date.parse(y.published_at || y.created_at || 0) - Date.parse(x.published_at || x.created_at || 0);
